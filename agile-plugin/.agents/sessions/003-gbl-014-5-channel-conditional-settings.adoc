@@ -1,0 +1,70 @@
+= Session 003 — GBL-014-5 : settings conditionnels au canal + shim conventions 0.0.19
+:toc: left
+:icons: font
+
+:session: 003
+:date: 2026-11-15
+:type: cross-borough / build + publication (GBL-014)
+:statut: TERMINÉE
+
+== Contexte
+
+Session globale 229 (2026-11-15). La décision pilote « option B » (2026-11-14)
+fait du **canal de publication une propriété du build**
+(`-Pchannel=central|jitpack`, défaut `jitpack`), **jamais une branche** : un
+tag `vX.Y.Z` = un commit, servi par un seul canal. Le rollout GBL-014-5 aligne
+les `settings.gradle.kts` des dépôts publics ; GBL-014-4 repointe le shim des
+conventions sur le tag `conventions-plugin` courant.
+
+Références : `AGENTS.adoc` § « Publication (Règle 2) » et « Méthode de
+Publication — canal dual », `.agents/CADRAGE_EPIC_GBL_014_DUAL_CHANNEL.adoc`
+(racine workspace).
+
+== Changements (état mesuré)
+
+* `43affe7` — **GBL-014-5** : `settings.gradle.kts` (racine) rendu conditionnel.
+  Le repository JitPack et le shim `useModule` des conventions
+  `education.cccp.build.*` ne sont déclarés **que** si
+  `providers.gradleProperty("channel").getOrElse("jitpack") == "jitpack"` ;
+  le repository `dependencyResolutionManagement` JitPack suit la même condition.
+  Un build `-Pchannel=central` ne résout donc que les markers `education.cccp.*`.
+* `f92dae9` — **GBL-014-4** : shim repoinné de `0.0.18` à
+  `com.github.cccp-education.conventions-gradle:conventions-plugin:0.0.19`.
+
+Aucune autre modification : le borough ne publie pas d'artefact Maven
+(bootstrap, aucune version releaseable) et n'a pas de CI.
+
+== Preuves
+
+|===
+| Élément | Statut
+| `git log` du 2026-11-15 | `43affe7` + `f92dae9` (2 commits, working tree propre)
+| Diff | 1 fichier : `settings.gradle.kts` (+15/−8 puis 1 ligne)
+| CI du dépôt | n/a (aucun workflow)
+| Compilation / test | **aucun lancé** (Local = Build, Tests = CI ; session documentaire)
+| Publication | n/a (bootstrap, aucun artefact releaseable)
+| Double canal `education.cccp:*` | ✅ aucun (`central` n'est qu'une branche de settings)
+| Secret | ✅ aucun
+|===
+
+== Préexistant à HEAD (non corrigé, hors périmètre)
+
+* `./gradlew` à la racine échoue à HEAD : `build.gradle.kts` lit
+  `version = libs.plugins.agile.get().version` alors que la racine n'a **pas**
+  de catalogue de versions → `Unresolved reference 'libs'`. Constat rapporté en
+  session globale ; **aucun build lancé** dans cette clôture, aucune correction
+  appliquée (la clôture ne modifie que des `.adoc`).
+* `agile-plugin/` est un **stub** : ni wrapper, ni `settings.gradle.kts`, ni
+  `build.gradle.kts` (AGL-1 non commencé).
+
+== Fichiers touchés (documentation uniquement)
+
+`.agents/sessions/003-gbl-014-5-channel-conditional-settings.adoc`,
+`.agents/SESSIONS_HISTORY.adoc`, `.agents/INDEX.adoc`, `PROMPT_REPRISE.adoc`,
+`BACKLOG.adoc`.
+
+== Suite
+
+La clôture prend le numéro `003` (le `PROMPT_REPRISE` l'annonçait pour AGL-1) ;
+AGL-1 (plugin Gradle stub) passe à la **session 004**. Aucun test, aucune
+publication, aucun secret.
